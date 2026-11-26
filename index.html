@@ -74,13 +74,57 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #hypnose h3{font:500 1.15rem "Cinzel",Georgia,serif;letter-spacing:.02em;margin:2.2rem 0 .8rem}
 .themes{margin:0 0 1.2rem;padding-left:1.2rem}
 .themes li{margin-bottom:.5rem}
+
+/* Responsive layout and touch navigation */
+.nav .links{min-width:0}
+.nav .links a{flex-shrink:0}
+.nav .brand{flex-shrink:0}
+.nav-toggle{display:none}
+.wrap, .card, form, label{min-width:0}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+input,select,textarea{min-width:0;max-width:100%}
+textarea{resize:vertical}
+#legal a,.note{overflow-wrap:anywhere}
+@media (max-width:48rem){
+  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem)}
+  body{font-size:1rem}
+  .nav{gap:.6rem;min-height:3.5rem;padding:.5rem max(1rem,env(safe-area-inset-right,0px)) .5rem max(1rem,env(safe-area-inset-left,0px))}
+  .nav .brand{display:block;letter-spacing:.1em;flex-shrink:1}
+  .nav .links{gap:.9rem}
+  .nav .links a{min-height:44px;display:flex;align-items:center}
+  .nav.mobile-ready .nav-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.55rem .85rem;background:transparent;color:var(--cream);border:1px solid currentColor;border-radius:999px;font:600 .85rem "Hanken Grotesk",sans-serif;cursor:pointer;flex-shrink:0}
+  .nav.mobile-ready .links{display:none;position:absolute;left:0;right:0;top:100%;padding:.5rem 1rem 1rem;background:var(--green);border-bottom:1px solid rgba(236,220,207,.3);flex-direction:column;align-items:stretch;gap:.15rem;white-space:normal;overflow-y:auto;max-height:65vh;max-height:65dvh;box-shadow:0 8px 16px rgba(0,0,0,.16)}
+  .nav.mobile-ready .links.is-open{display:flex}
+  .nav.mobile-ready .links a{padding:.65rem .75rem;font-size:.85rem}
+  .nav.mobile-ready .links .cta{justify-content:center;margin-top:.4rem}
+  .wrap{padding:2.4rem max(1.2rem,env(safe-area-inset-right,0px)) 2.4rem max(1.2rem,env(safe-area-inset-left,0px))}
+  .hero .wrap{padding-top:1.4rem}
+  .hero .grid{grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:.6rem}
+  .hero img{justify-self:center;max-width:28rem;aspect-ratio:4/3;border-radius:1rem}
+  .hero h1{font-size:clamp(2rem,8vw,2.8rem)}
+  .hero .sub{margin-bottom:1.1rem}
+  .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+  input,select,textarea{font-size:16px;min-height:44px}
+  label{font-size:.95rem}
+  summary{min-height:44px;padding:.35rem 0}
+  .tarif{flex-wrap:wrap;gap:.4rem .8rem}
+  .card{padding:1.8rem 1rem}
+  ol.steps li{padding-left:3rem}
+}
+@media (max-width:36rem){
+  .cards{grid-template-columns:minmax(0,1fr);gap:1rem}
+  form .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 
 <nav class="nav" aria-label="Navigation">
   <a class="tag brand" href="#top">Valentine Duriez</a>
-  <div class="links">
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu <span aria-hidden="true">☰</span></button>
+  <div class="links" id="nav-links">
     <a href="#hypnose">L’hypnose</a>
     <a href="#seance">Déroulé d’une séance</a>
     <a href="#cabinet">Lieux et tarifs</a>
@@ -214,7 +258,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="wrap">
     <details id="mentions"><summary>Mentions légales</summary>
       <p><strong>Éditrice du site et directrice de la publication</strong><br>Valentine Duriez, hypnothérapeute, micro-entrepreneure en activité libérale<br>SIRET : 132 790 700 00018<br>Adresse : 51 rue de la Condamine, 75017 Paris<br>Email : <a href="mailto:valentine.hypno@gmail.com">valentine.hypno@gmail.com</a></p>
-      <p><strong>Hébergeur</strong><br><mark>nom et adresse de l’hébergeur à compléter</mark></p>
       <p><strong>Propriété intellectuelle</strong><br>Les textes et la photographie de ce site sont la propriété de Valentine Duriez. Toute reproduction sans autorisation est interdite.</p>
       <p><strong>Avertissement</strong><br>L’hypnose est une approche complémentaire. Elle ne remplace ni un suivi médical, ni un diagnostic, ni un traitement prescrit par un professionnel de santé.</p>
     </details>
@@ -233,6 +276,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </footer>
 
 <script>
+
+(function(){
+  var nav=document.querySelector('.nav');
+  var toggle=nav.querySelector('.nav-toggle');
+  var links=document.getElementById('nav-links');
+  function setOpen(open){
+    toggle.setAttribute('aria-expanded',String(open));
+    links.classList.toggle('is-open',open);
+  }
+  nav.classList.add('mobile-ready');
+  toggle.addEventListener('click',function(){setOpen(toggle.getAttribute('aria-expanded')!=='true');});
+  links.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){if(window.matchMedia('(max-width:48rem)').matches){setOpen(false);toggle.focus({preventScroll:true});}});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){setOpen(false);toggle.focus();}});
+  document.addEventListener('click',function(e){if(!nav.contains(e.target))setOpen(false);});
+  window.addEventListener('resize',function(){if(!window.matchMedia('(max-width:48rem)').matches)setOpen(false);});
+})();
 document.getElementById('f').addEventListener('submit',function(e){
   e.preventDefault();
   var d=new FormData(e.target);
